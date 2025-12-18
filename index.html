@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>曹冲称象互动教学装置 - 小学数学三年级</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f7ff;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+            background-image: linear-gradient(to bottom, #e6f2ff, #f0f7ff);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 80, 150, 0.2);
+            overflow: hidden;
+            border: 10px solid #4a7fb0;
+            min-height: 700px;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c6ca3, #4a90e2);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            min-height: 600px;
+            align-items: stretch;
+        }
+        
+        /* 左边面板作为水杯 - 增宽 */
+        .left-panel {
+            flex: 2;
+            min-width: 500px;
+            padding: 20px;
+            border-radius: 20px;
+            margin-right: 20px;
+            border: 3px solid #4a7fb0;
+            position: relative;
+            overflow: hidden;
+            background-color: #e8f4ff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        /* 右边面板 - 变窄 */
+        .right-panel {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            background-color: #f8faff;
+            border-radius: 20px;
+            border: 3px solid #b8d4f0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel-title {
+            color: #2c6ca3;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 3px dashed #4a90e2;
+            text-align: center;
+        }
+        
+        /* 水 - 充满整个左边面板的底部 */
+        .water {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 33.33%; /* 初始为1/3高度 */
+            background: linear-gradient(to top, #4a90e2, #6eb1ff, #8cc2ff);
+            transition: height 1s ease;
+            z-index: 1;
+        }
+        
+        /* 木质拖放框 - 浮在水面上 */
+        .drop-area {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            height: 140px;
+            background-color: #deb887; /* 木质颜色 */
+            border: 8px solid #8b4513; /* 深棕色边框 */
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20; /* 确保在水之上 */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: bottom 1s ease; /* 添加过渡效果 */
+            /* 木质纹理效果 */
+            background-image: 
+                linear-gradient(90deg, rgba(139,69,19,0.1) 1px, transparent 1px),
+                linear-gradient(180deg, rgba(139,69,19,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            /* 初始位置：底部与水面对齐 */
+            bottom: 33.33%; /* 初始位置：木框底部在水面上 */
+        }
+        
+        .drop-area.empty {
+            display: flex;
+        }
+        
+        .drop-area.has-items {
+            display: block;
+            padding: 10px;
+            overflow-y: auto;
+        }
+        
+        .drop-area.empty::before {
+            content: "将物品拖放到这里";
+            font-size: 1.3rem;
+            color: #8b4513; /* 深棕色文字 */
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+        }
+        
+        /* 拖放区域中的物品 */
+        .dropped-items {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 8px;
+            width: 100%;
+            max-height: 120px;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        
+        .dropped-item {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            border: 2px solid #8b4513;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            padding: 3px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer; /* 添加指针样式，表示可点击 */
+        }
+        
+        .dropped-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            border-color: #e24a4a; /* 鼠标悬停时变红色 */
+        }
+        
+        .dropped-item img {
+            width: 35px;
+            height: 35px;
+            object-fit: contain;
+            margin-bottom: 2px;
+        }
+        
+        .dropped-item span {
+            font-size: 0.6rem;
+            color: #8b4513; /* 深棕色 */
+            font-weight: bold;
+        }
+        
+        .water-level-mark {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            border-top: 4px dashed #ff0000;
+            z-index: 5;
+            pointer-events: none; /* 防止标记线干扰交互 */
+        }
+        
+        .water-level-mark.highlight {
+            border-top: 4px solid #00ff00; /* 高亮显示绿色 */
+            box-shadow: 0 0 10px #00ff00;
+        }
+        
+        .water-level-label {
+            position: absolute;
+            left: 100%;
+            top: -15px;
+            background-color: white;
+            padding: 3px 10px;
+            border: 2px solid #ff0000;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-left: 5px;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+        
+        .water-level-label.highlight {
+            border-color: #00ff00;
+            background-color: #e8ffe8;
+            color: #006600;
+        }
+        
+        /* 控制区域 - 总重量和按钮在同一排 */
+        .control-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto; /* 推到容器底部 */
+            position: relative;
+            z-index: 30;
+            padding: 15px;
+            background-color: rgba(232, 244, 255, 0.9);
+            border-radius: 15px;
+            border: 3px solid #b8d4f0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .current-weight {
+            flex: 1;
+            text-align: left;
+            font-size: 1.4rem;
+            color: #2c6ca3;
+            font-weight: bold;
+            min-width: 200px;
+        }
+        
+        .total-weight {
+            color: #2c6ca3;
+            font-size: 1.6rem;
+        }
+        
+        /* 控制按钮 */
+        .control-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex: 2;
+            min-width: 400px;
+        }
+        
+        .control-btn {
+            padding: 12px 18px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            min-width: 120px;
+        }
+        
+        .control-btn:hover {
+            background-color: #2c6ca3;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .control-btn i {
+            margin-right: 10px;
+        }
+        
+        .control-btn.reset {
+            background-color: #e24a4a; /* 红色 */
+        }
+        
+        .control-btn.reset:hover {
+            background-color: #c0392b;
+        }
+        
+        /* 鼓励提示框 */
+        .encouragement {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ffcc00;
+            color: #333;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            text-align: center;
+            max-width: 80%;
+            display: none;
+            border: 3px solid #ff9900;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+        
+        /* 物品区域 - 两列三行 */
+        .items-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 两列 */
+            gap: 15px;
+            margin-top: 20px;
+            flex-grow: 1;
+        }
+        
+        .item {
+            background-color: white;
+            border-radius: 15px;
+            padding: 12px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s;
+            border: 3px solid #a3c6e9;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            background: linear-gradient(135deg, #ffffff, #f8faff);
+        }
+        
+        .item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15);
+            border-color: #4a90e2;
+        }
+        
+        .item.dragging {
+            opacity: 0.7;
+            transform: scale(0.95);
+        }
+        
+        .item-icon {
+            width: 70px;
+            height: 70px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border-radius: 10px;
+            padding: 8px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .item-icon img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .item-weight {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c6ca3;
+            background-color: #e8f4ff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-top: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .item-name {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 3px dashed #b8d4f0;
+            margin-top: 20px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .left-panel {
+                margin-right: 0;
+                margin-bottom: 20px;
+                min-height: 500px;
+            }
+            
+            .items-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .drop-area {
+                width: 80%;
+                height: 120px;
+            }
+            
+            .control-area {
+                flex-direction: column;
+            }
+            
+            .control-buttons {
+                min-width: 100%;
+                justify-content: center;
+            }
+            
+            .current-weight {
+                text-align: center;
+                margin-bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .items-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .drop-area {
+                width: 85%;
+            }
+            
+            .left-panel, .right-panel {
+                min-width: 100%;
+            }
+            
+            .control-buttons {
+                flex-direction: column;
+            }
+            
+            .control-btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .items-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-balance-scale"></i> 曹冲称象互动教学装置</h1>
+            <p class="subtitle">小学数学三年级 - 通过等量替换原理理解重量与体积的关系</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <h2 class="panel-title">实验展示区</h2>
+                
+                <!-- 水 - 充满整个左边面板的底部 -->
+                <div class="water" id="water"></div>
+                
+                <!-- 木质拖放框 - 浮在水面上 -->
+                <div class="drop-area empty" id="drop-area">
+                    <!-- 当有物品拖入时，将在这里显示 -->
+                </div>
+                
+                <!-- 控制区域 - 总重量和按钮在同一排 -->
+                <div class="control-area">
+                    <div class="current-weight">
+                        当前总重量: <span class="total-weight" id="total-weight">0 克</span>
+                    </div>
+                    <div class="control-buttons">
+                        <button class="control-btn" id="record-btn">
+                            <i class="fas fa-ruler"></i> 记录水位
+                        </button>
+                        <button class="control-btn" id="clear-btn">
+                            <i class="fas fa-eraser"></i> 清除标记
+                        </button>
+                        <button class="control-btn reset" id="reset-btn">
+                            <i class="fas fa-redo"></i> 重置
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <h2 class="panel-title"><i class="fas fa-box-open"></i> 物品放置区</h2>
+                <p style="text-align: center; margin-bottom: 15px; color: #666; font-size: 1.2rem;">将物品拖拽到左侧的木质盒子中</p>
+                
+                <div class="items-container">
+                    <!-- 面粉 1kg -->
+                    <div class="item" draggable="true" data-weight="1000" data-name="面粉" data-image="flour.png">
+                        <div class="item-icon">
+                            <img src="flour.png" alt="面粉" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzAiIGhlaWdodD0iNzAiIHZpZXdCb3g9IjAgMCA3MCA3MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjcwIiBoZWlnaHQ9IjcwIiByeD0iMTAiIGZpbGw9IiNGNEY0RjQiLz4KPHBhdGggZD0iTTM1IDE4QzI0IDE4IDE1IDI3IDE1IDM4QzE1IDQ5IDI0IDU4IDM1IDU4QzQ2IDU4IDU1IDQ5IDU1IDM4QzU1IDI3IDQ2IDE4IDM1IDE4WiIgZmlsbD0iI0ZCRTg2RSIvPgo8cGF0aCBkPSJNMjMgMzJDMjMgMzIgMjcgMzcgMzUgMzdDNDMgMzcgNDcgMzIgNDcgMzJDMzUgMjggMjcgMjggMjMgMzJaIiBmaWxsPSIjRkJCODM3Ii8+CjxwYXRoIGQ9Ik0zMCA0NEMzMCA0NCAzMyA0OCAzNSA0OEMzNyA0OCA0MCA0NCA0MCA0NEMzOCA0MiAzNiA0MSAzNSA0MUMzNCA0MSAzMiA0MiAzMCA0NFoiIGZpbGw9IiNGQkI4MzciLz4KPC9zdmc+'">
+                        </div>
+                        <div class="item-name">面粉</div>
+                        <div class="item-weight">1 千克</div>
+                    </div>
+                    
+                    <!-- 面粉 1kg -->
+                    <div class="item" draggable="true" data-weight="1000" data-name="面粉" data-image="flour.png">
+                        <div class="item-icon">
+                            <img src="flour.png" alt="面粉" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzAiIGhlaWdodD0iNzAiIHZpZXdCb3g9IjAgMCA3MCA3MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjcwIiBoZWlnaHQ9IjcwIiByeD0iMTAiIGZpbGw9IiNGNEY0RjQiLz4KPHBhdGggZD0iTTM1IDE4QzI0IDE4IDE1IDI3IDE1IDM4QzE5IDQ5IDI0IDU4IDM1IDU4QzQ2IDU4IDU1IDQ5IDU1IDM4QzU1IDI3IDQ2IDE4IDM1IDE4WiIgZmlsbD0iI0ZCRTg2RSIvPgo8cGF0aCBkPSJNMjMgMzJDMjMgMzIgMjcgMzcgMzUgMzdDNDMgMzcgNDcgMzIgNDcgMzJDMzUgMjggMjcgMjggMjMgMzJaIiBmaWxsPSIjRkJCODM3Ii8+CjxwYXRoIGQ9Ik0zMCA0NEMzMCA0NCAzMyA0OCAzNSA0OEMzNyA0OCA0MCA0NCA0MCA0NEMzOCA0MiAzNiA0MSAzNSA0MUMzNCA0MSAzMiA0MiAzMCA0NFoiIGZpbGw9IiNGQkI4MzciLz4KPC9zdmc+'">
+                        </div>
+                        <div class="item-name">面粉</div>
+                        <div class="item-weight">1 千克</div>
+                    </div>
+                    
+                    <!-- 香肠 250g -->
+                    <div class="item" draggable="true" data-weight="250" data-name="香肠" data-image="sausage.png">
+                        <div class="item-icon">
+                            <img src="sausage.png" alt="香肠" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzAiIGhlaWdodD0iNzAiIHZpZXdCb3g9IjAgMCA3MCA3MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjcwIiBoZWlnaHQ9IjcwIiByeD0iMTAiIGZpbGw9IiNGNEY0RjQiLz4KPHBhdGggZD0iTTE1IDM1QzE1IDM1IDIzIDIyIDM1IDIyQzQ3IDIyIDU1IDM1IDU1IDM1QzU1IDQ3IDQ3IDU1IDM1IDU1QzIzIDU1IDE1IDQ3IDE1IDM1WiIgZmlsbD0iI0UzNTUyNCIvPgo8cGF0aCBkPSJNMjAgMzVDMjAgMzUgMjUgMjYgMzUgMjZDNDUgMjYgNTAgMzUgNTAgMzVDNTAgNDUgNDIgNTAgMzUgNTBDMjggNTAgMjAgNDUgMjAgMzVaIiBmaWxsPSIjQ0MyQzE2Ii8+CjxwYXRoIGQ9Ik0zMCAzNUMzMCAzNSAzMyAzMSAzNSAzMUMzNyAzMSA0MCAzNSA0MCAzNUM0MCAzOCAzOCA0MCAzNSA0MEMzMiA0MCAzMCAzOCAzMCAzNVoiIGZpbGw9IiNGNEY0RjQiLz4KPC9zdmc+'">
+                        </div>
+                        <div class="item-name">香肠</div>
+                        <div class="item-weight">250 克</div>
+                    </div>
+                    
+                    <!-- 香肠 250g -->
+                    <div class="item" draggable="true" data-weight="250" data-name="香肠" data-image="sausage.png">
+                        <div class="item-icon">
+                            <img src="sausage.png" alt="香肠" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzAiIGhlaWdodD0iNzAiIHZpZXdCb3g9IjAgMCA3MCA3MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjcwIiBoZWlnaHQ9IjcwIiByeD0iMTAiIGZpbGw9IiNGNEY0RjQiLz4KPHBhdGggZD0iTTE1IDM1QzE1IDM1IDIzIDIyIDM1IDIyQzQ3IDIyIDU1IDM1IDU1IDM1QzU1IDQ3IDQ3IDU1IDM1IDU1QzIzIDU1IDE1IDQ3IDE1IDM1WiIgZmlsbD0iI0UzNTUyNCIvPgo8cGF0aCBkPSJNMjAgMzVDMjAgMzUgMjUgMjYgMzUgMjZDNDUgMjYgNTAgMzUgNTAgMzVDNTAgNDUgNDIgNTAgMzUgNTBDMjggNTAgMjAgNDUgMjAgMzVaIiBmaWxsPSIjQ0MyQzE2Ii8+CjxwYXRoIGQ9Ik0zMCAzNUMzMCAzNSAzMyAzMSAzNSAzMUMzNyAzMSA0MCAzNSA0MCAzNUM0MCAzOCAzOCA0MCAzNSA0MEMzMiA0MCAzMCAzOCAzMCAzNVoiIGZpbGw9IiNGNEY0RjQiLz4KPC9zdmc+'">
+                        </div>
+                        <div class="item-name">香肠</div>
+                        <div class="item-weight">250 克</div>
+                    </div>
+                    
+                    <!-- 食用盐 500g -->
+                    <div class="item" draggable="true" data-weight="500" data-name="食用盐" data-image="salt.png">
+                        <div class="item-icon">
+                            <img src="salt.png" alt="食用盐" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzAiIGhlaWdodD0iNzAiIHZpZXdCb3g9IjAgMCA3MCA3MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjcwIiBoZWlnaHQ9IjcwIiByeD0iMTAiIGZpbGw9IiNGNEY0RjQiLz4KPHJlY3QgeD0iMTgiIHk9IjE4IiB3aWR0aD0iMzQiIGhlaWdodD0iMzQiIGZpbGw9IiNGRkZGRkYiLz4KPHBhdGggZD0iTTM1IDM1TDE4IDUySDUyTDM1IDM1WiIgZmlsbD0iI0Y0RjRGNCIvPgo8cGF0aCBkPSJNMTggMThMMzUgMzVINTJMMzIgMzJMMTggMThaIiBmaWxsPSIjRjRGNEY0Ii8+CjxwYXRoIGQ9Ik0zMiAzMkwxOCAxOEwzMiAzMloiIGZpbGw9IiNDQ0NDQ0MiLz4KPC9zdmc+'">
+                        </div>
+                        <div class="item-name">食用盐</div>
+                        <div class="item-weight">500 克</div>
+                    </div>
+                    
+                    <!-- 食用盐 500g -->
+                    <div class="item" draggable="true" data-weight="500" data-name="食用盐" data-image="salt.png">
+                        <div class="item-icon">
+                            <img src="salt.png" alt="食用盐" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzAiIGhlaWdodD0iNzAiIHZpZXdCb3g9IjAgMCA3MCA3MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjcwIiBoZWlnaHQ9IjcwIiByeD0iMTAiIGZpbGw9IiNGNEY0RjQiLz4KPHJlY3QgeD0iMTgiIHk9IjE4IiB3aWR0aD0iMzQiIGhlaWdodD0iMzQiIGZpbGw9IiNGRkZGRkYiLz4KPHBhdGggZD0iTTM1IDM1TDE4IDUySDUyTDM1IDM1WiIgZmlsbD0iI0Y0RjRGNCIvPgo8cGF0aCBkPSJNMTggMThMMzUgMzVINTJMMzIgMzJMMTggMThaIiBmaWxsPSIjRjRGNEY0Ii8+CjxwYXRoIGQ9Ik0zMiAzMkwxOCAxOEw3MiAzMloiIGZpbGw9IiNDQ0NDQ0MiLz4KPC9zdmc+'">
+                        </div>
+                        <div class="item-name">食用盐</div>
+                        <div class="item-weight">500 克</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px; color: #666; font-size: 1rem;">
+                    <p>提示：点击木框里的物品可以移除</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 鼓励提示框 -->
+        <div class="encouragement" id="encouragement">
+            你真棒！继续加油！
+        </div>
+        
+        <footer>
+            <p>小学数学三年级教学工具 | 曹冲称象互动装置 | 设计者：数学老师</p>
+            <p>提示：尝试用不同组合的物品达到相同水位，理解等量替换原理</p>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化变量
+        let totalWeight = 0; // 总重量（克）
+        let waterLevel = 33.33; // 水位高度百分比（起始水位33.33%，即1/3）
+        let markCount = 0; // 标记数量
+        let marks = []; // 存储标记信息
+        const maxWaterLevel = 95; // 最大水位百分比
+        const weightToWaterRatio = 0.02; // 重量与水位比例：1克 = 0.02%水位
+        const maxDropAreaBottom = 5; // 木框最小底部位置（防止完全沉入水底）
+        let currentStep = 1; // 当前步骤
+        let speechEnabled = true; // 语音提示开关
+        
+        // DOM元素
+        const waterElement = document.getElementById('water');
+        const totalWeightElement = document.getElementById('total-weight');
+        const recordBtn = document.getElementById('record-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const items = document.querySelectorAll('.item');
+        const dropArea = document.getElementById('drop-area');
+        const encouragementElement = document.getElementById('encouragement');
+        
+        // 语音合成器
+        const speechSynth = window.speechSynthesis;
+        
+        // 初始化
+        updateDisplay();
+        
+        // 为每个物品添加拖拽事件
+        items.forEach(item => {
+            item.addEventListener('dragstart', handleDragStart);
+            item.addEventListener('dragend', handleDragEnd);
+        });
+        
+        // 为拖放区域添加拖拽事件
+        dropArea.addEventListener('dragover', handleDragOver);
+        dropArea.addEventListener('drop', handleDrop);
+        dropArea.addEventListener('dragleave', handleDragLeave);
+        
+        // 按钮事件
+        recordBtn.addEventListener('click', recordWaterLevel);
+        clearBtn.addEventListener('click', clearMarks);
+        resetBtn.addEventListener('click', resetExperiment);
+        
+        // 语音提示函数
+        function speak(text) {
+            if (!speechEnabled || !speechSynth) return;
+            
+            // 停止当前语音
+            speechSynth.cancel();
+            
+            // 创建语音
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // 设置语音属性
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.9; // 语速稍慢，适合小学生
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+            
+            // 播放语音
+            speechSynth.speak(utterance);
+        }
+        
+        // 显示鼓励提示
+        function showEncouragement(text, speakText = null) {
+            encouragementElement.textContent = text;
+            encouragementElement.style.display = 'block';
+            
+            // 播放语音提示
+            if (speakText !== null) {
+                speak(speakText);
+            }
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                encouragementElement.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 拖拽开始
+        function handleDragStart(e) {
+            this.classList.add('dragging');
+            
+            // 设置拖拽数据
+            const data = {
+                weight: parseInt(this.dataset.weight),
+                name: this.dataset.name,
+                image: this.dataset.image
+            };
+            
+            e.dataTransfer.setData('text/plain', JSON.stringify(data));
+            
+            // 设置拖拽图片
+            const img = this.querySelector('img');
+            if (img && e.dataTransfer.setDragImage) {
+                e.dataTransfer.setDragImage(img, 35, 35);
+            }
+            
+            // 语音提示拿起物品
+            speak(`拿起${data.name}，重量是${data.weight >= 1000 ? data.weight/1000 + '千克' : data.weight + '克'}`);
+        }
+        
+        // 拖拽结束
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+        }
+        
+        // 拖拽经过拖放区域
+        function handleDragOver(e) {
+            e.preventDefault();
+            dropArea.style.borderColor = '#2c6ca3';
+            dropArea.style.boxShadow = '0 8px 20px rgba(44, 108, 163, 0.5)';
+        }
+        
+        // 拖拽离开拖放区域
+        function handleDragLeave(e) {
+            if (!dropArea.contains(e.relatedTarget)) {
+                dropArea.style.borderColor = '#8b4513';
+                dropArea.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.3)';
+            }
+        }
+        
+        // 拖拽物品放入拖放区域
+        function handleDrop(e) {
+            e.preventDefault();
+            
+            // 恢复拖放区域样式
+            dropArea.style.borderColor = '#8b4513';
+            dropArea.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.3)';
+            
+            // 获取拖拽数据
+            const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+            const weight = data.weight;
+            const name = data.name;
+            const image = data.image;
+            
+            // 计算新水位
+            const newWaterLevel = waterLevel + (weight * weightToWaterRatio);
+            
+            // 检查水位是否超过最大值
+            if (newWaterLevel > maxWaterLevel) {
+                showEncouragement('水位太高了！请重置实验或使用更轻的物品。', '水位太高了！请重置实验或使用更轻的物品。');
+                return;
+            }
+            
+            // 更新总重量和水位
+            totalWeight += weight;
+            waterLevel = newWaterLevel;
+            
+            // 在拖放区域中添加物品
+            const itemId = addItemToDropArea(name, weight, image);
+            
+            // 更新显示
+            updateDisplay();
+            
+            // 检查是否达到标记水位
+            checkMarks();
+            
+            // 显示操作提示和语音
+            if (name === '面粉' && weight === 1000 && markCount === 0) {
+                showEncouragement("很好！你放入了1千克面粉。水位上升了，现在点击'记录水位'按钮标记当前水位。", 
+                                  "很好！你放入了1千克面粉。水位上升了，现在点击记录水位按钮标记当前水位。");
+            } else if (name === '食用盐' && weight === 500 && markCount === 1) {
+                if (totalWeight === 500) {
+                    showEncouragement("很好！你放入了500克食用盐。水位上升了，但还没到达标记线。", 
+                                      "很好！你放入了500克食用盐。水位上升了，但还没到达标记线。");
+                } else if (totalWeight === 1000) {
+                    showEncouragement("太棒了！你又放入了500克食用盐，水位到达了标记线！这说明500克+500克=1千克！", 
+                                      "太棒了！你又放入了500克食用盐，水位到达了标记线！这说明500克加500克等于1千克！");
+                }
+            } else {
+                // 其他物品的通用提示
+                speak(`成功放入${name}，当前总重量${totalWeight >= 1000 ? totalWeight/1000 + '千克' : totalWeight + '克'}`);
+                showEncouragement(`成功放入${name}！当前总重量${totalWeight >= 1000 ? totalWeight/1000 + '千克' : totalWeight + '克'}`);
+            }
+        }
+        
+        // 在拖放区域中添加物品
+        function addItemToDropArea(name, weight, image) {
+            // 如果拖放区域还是空的，移除"将物品拖放到这里"提示
+            if (dropArea.classList.contains('empty')) {
+                dropArea.classList.remove('empty');
+                dropArea.classList.add('has-items');
+                dropArea.innerHTML = '<div class="dropped-items"></div>';
+            }
+            
+            // 获取物品容器
+            const droppedItems = dropArea.querySelector('.dropped-items');
+            
+            // 创建新的物品元素
+            const itemElement = document.createElement('div');
+            const itemId = 'item-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+            itemElement.className = 'dropped-item';
+            itemElement.id = itemId;
+            itemElement.setAttribute('data-weight', weight);
+            itemElement.setAttribute('data-name', name);
+            itemElement.innerHTML = `
+                <img src="${image}" alt="${name}" onerror="this.src='data:image/svg+xml;base64,${getPlaceholderSVG(name)}'">
+                <span>${weight >= 1000 ? (weight/1000)+'kg' : weight+'g'}</span>
+            `;
+            
+            // 添加点击事件，点击物品可以移除
+            itemElement.addEventListener('click', function(e) {
+                e.stopPropagation(); // 防止事件冒泡
+                removeItemFromDropArea(itemId);
+            });
+            
+            // 添加到拖放区域
+            droppedItems.appendChild(itemElement);
+            
+            // 滚动到最新添加的物品
+            droppedItems.scrollTop = droppedItems.scrollHeight;
+            
+            return itemId;
+        }
+        
+        // 从拖放区域移除物品
+        function removeItemFromDropArea(itemId) {
+            const itemElement = document.getElementById(itemId);
+            if (!itemElement) return;
+            
+            const weight = parseInt(itemElement.getAttribute('data-weight'));
+            const name = itemElement.getAttribute('data-name');
+            
+            // 更新总重量和水位
+            totalWeight -= weight;
+            waterLevel = Math.max(33.33, waterLevel - (weight * weightToWaterRatio)); // 水位不能低于初始值
+            
+            // 移除物品
+            itemElement.remove();
+            
+            // 如果拖放区域空了，显示提示
+            const droppedItems = dropArea.querySelector('.dropped-items');
+            if (droppedItems && droppedItems.children.length === 0) {
+                dropArea.classList.remove('has-items');
+                dropArea.classList.add('empty');
+                dropArea.innerHTML = '';
+                dropArea.style.borderColor = '#8b4513';
+                dropArea.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.3)';
+            }
+            
+            // 更新显示
+            updateDisplay();
+            
+            // 显示提示和语音
+            if (name === '面粉' && weight === 1000 && markCount === 1) {
+                showEncouragement("很好！你移除了1千克面粉。水位下降了，但标记线还在。现在试试用两个500克食用盐达到标记水位。", 
+                                  "很好！你移除了1千克面粉。水位下降了，但标记线还在。现在试试用两个500克食用盐达到标记水位。");
+            } else {
+                speak(`已移除${name}，水位下降了`);
+                showEncouragement(`已移除${name}，水位下降了`);
+            }
+        }
+        
+        // 获取占位符SVG（当图片加载失败时使用）
+        function getPlaceholderSVG(name) {
+            if (name === '面粉') {
+                return 'PHN2ZyB3aWR0aD0iMzUiIGhlaWdodD0iMzUiIHZpZXdCb3g9IjAgMCAzNSAzNSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjM1IiBoZWlnaHQ9IjM1IiByeD0iNSIgZmlsbD0iI0Y0RjRGNCIvPgo8cGF0aCBkPSJNMTcuNSAxMEMxMyAxMCA5IDE0IDkgMTguNUM5IDIzIDEzIDI3IDE3LjUgMjdDMjIgMjcgMjYgMjMgMjYgMTguNUMyNiAxNCAyMiAxMCAxNy41IDEwWiIgZmlsbD0iI0ZCRTg2RSIvPgo8cGF0aCBkPSJNMTIgMTZMMTIgMTZMMTYgMjBMMjAgMTZMMTYgMTJMMTIgMTZaIiBmaWxsPSIjRkJCODM3Ii8+CjxwYXRoIGQ9Ik0xNSAyMkMxNSAyMiAxNiAyNCAxNy41IDI0QzE5IDI0IDIwIDIyIDIwIDIyQzE5IDIxIDE4IDIwLjUgMTcuNSAyMC41QzE3IDIwLjUgMTYgMjEgMTUgMjJaIiBmaWxsPSIjRkJCODM3Ii8+Cjwvc3ZnPg==';
+            } else if (name === '香肠') {
+                return 'PHN2ZyB3aWR0aD0iMzUiIGhlaWdodD0iMzUiIHZpZXdCb3g9IjAgMCAzNSAzNSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjM1IiBoZWlnaHQ9IjM1IiByeD0iNSIgZmlsbD0iI0Y0RjRGNCIvPgo8cGF0aCBkPSJNOCAxNy41QzggMTcuNSAxMyAxMCAxNy41IDEwQzIyIDEwIDI3IDE3LjUgMjcgMTcuNUMyNyAyMyAyMiAyNyAxNy41IDI3QzEzIDI3IDggMjMgOCAxNy41WiIgZmlsbD0iI0UzNTUyNCIvPgo8cGF0aCBkPSJNMTAuNSAxNy41QzEwLjUgMTcuNSAxMyAxMyAxNy41IDEzQzIyIDEzIDI0LjUgMTcuNSAyNC41IDE3LjVDMjQuNSAyMiAyMC4zIDI0IDE3LjUgMjRDMTQuNyAyNCAxMC41IDIyIDEwLjUgMTcuNVoiIGZpbGw9IiNDQzJDMjAiLz4KPHBhdGggZD0iTTE1IDE3LjZDMTUgMTcuNiAxNiAxNiAxNy41IDE2QzE5IDE2IDIwIDE3LjYgMjAgMTcuNkMyMCAxOC42IDE5LjIgMTkuNiAxNy41IDE5LjZDMTUuOCAxOS42IDE1IDE4LjYgMTUgMTcuNloiIGZpbGw9IiNGNEY0RjQiLz4KPC9zdmc+';
+            } else {
+                return 'PHN2ZyB3aWR0aD0iMzUiIGhlaWdodD0iMzUiIHZpZXdCb3g9IjAgMCAzNSAzNSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjM1IiBoZWlnaHQ9IjM1IiByeD0iNSIgZmlsbD0iI0Y0RjRGNCIvPgo8cmVjdCB4PSI5IiB5PSI5IiB3aWR0aD0iMTciIGhlaWdodD0iMTciIGZpbGw9IiNGRkZGRkYiLz4KPHBhdGggZD0iTTE3LjUgMTcuNUw5IDI2SDI2TDE3LjUgMTcuNVoiIGZpbGw9IiNGNEY0RjQiLz4KPHBhdGggZD0iTTkgOUwxNy41IDE3LjVMMjYgOUwxNiAxNkw5IDlaIiBmaWxsPSIjRjRGNEY0Ii8+CjxwYXRoIGQ9Ik0xNiAxNkw5IDlMMTYgMTZaIiBmaWxsPSIjQ0NDQ0NDIiLz4KPC9zdmc+';
+            }
+        }
+        
+        // 记录当前水位
+        function recordWaterLevel() {
+            if (totalWeight === 0) {
+                showEncouragement('请先拖拽物品到水杯中，然后再记录水位！', '请先拖拽物品到水杯中，然后再记录水位！');
+                return;
+            }
+            
+            markCount++;
+            
+            // 记录标记信息
+            const markInfo = {
+                id: `mark-${markCount}`,
+                weight: totalWeight,
+                waterLevel: waterLevel,
+                top: 100 - waterLevel
+            };
+            
+            marks.push(markInfo);
+            
+            // 创建水位标记
+            const mark = document.createElement('div');
+            mark.className = 'water-level-mark';
+            mark.id = markInfo.id;
+            // 计算标记位置：水位线位置
+            mark.style.top = `${markInfo.top}%`;
+            
+            // 创建标记标签
+            const label = document.createElement('div');
+            label.className = 'water-level-label';
+            label.textContent = `标记 ${markCount}: ${totalWeight}克`;
+            mark.appendChild(label);
+            
+            // 将标记添加到左边面板中
+            document.querySelector('.left-panel').appendChild(mark);
+            
+            // 显示鼓励提示和语音
+            showEncouragement("标记成功！现在点击木框里的面粉移走它，然后试试用两个500克食用盐达到相同水位。", 
+                              "标记成功！现在点击木框里的面粉移走它，然后试试用两个500克食用盐达到相同水位。");
+        }
+        
+        // 检查是否达到标记水位
+        function checkMarks() {
+            marks.forEach(mark => {
+                const markElement = document.getElementById(mark.id);
+                if (markElement) {
+                    // 计算当前水位与标记水位的差异
+                    const diff = Math.abs(waterLevel - mark.waterLevel);
+                    
+                    // 如果接近标记水位（误差在0.5%以内）
+                    if (diff < 0.5) {
+                        markElement.classList.add('highlight');
+                        const label = markElement.querySelector('.water-level-label');
+                        if (label) label.classList.add('highlight');
+                        
+                        // 显示达到标记的提示和语音
+                        if (markCount > 0 && totalWeight === 1000) {
+                            showEncouragement(`太棒了！你成功用两个500克食用盐达到了标记水位！这说明500克+500克=1千克！这就是曹冲称象的等量替换原理！`, 
+                                              `太棒了！你成功用两个500克食用盐达到了标记水位！这说明500克加500克等于1千克！这就是曹冲称象的等量替换原理！`);
+                        }
+                    } else {
+                        markElement.classList.remove('highlight');
+                        const label = markElement.querySelector('.water-level-label');
+                        if (label) label.classList.remove('highlight');
+                    }
+                }
+            });
+        }
+        
+        // 清除所有标记
+        function clearMarks() {
+            const marks = document.querySelectorAll('.water-level-mark');
+            marks.forEach(mark => mark.remove());
+            
+            markCount = 0;
+            marks.length = 0; // 清空标记数组
+            
+            // 显示提示和语音
+            showEncouragement('已清除所有水位标记', '已清除所有水位标记');
+        }
+        
+        // 重置整个实验
+        function resetExperiment() {
+            totalWeight = 0;
+            waterLevel = 33.33; // 重置为起始水位33.33%
+            
+            // 清空拖放区域
+            dropArea.innerHTML = '';
+            dropArea.classList.remove('has-items');
+            dropArea.classList.add('empty');
+            dropArea.style.borderColor = '#8b4513';
+            dropArea.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.3)';
+            
+            // 清除所有标记
+            const marks = document.querySelectorAll('.water-level-mark');
+            marks.forEach(mark => mark.remove());
+            
+            markCount = 0;
+            marks.length = 0; // 清空标记数组
+            
+            // 更新显示
+            updateDisplay();
+            
+            // 显示提示和语音
+            showEncouragement("实验已重置，请按照步骤重新开始：1. 拖动1千克面粉 2. 记录水位 3. 移走面粉 4. 用两个500克食用盐达到标记水位", 
+                              "实验已重置，请按照步骤重新开始：第一步，拖动1千克面粉；第二步，记录水位；第三步，移走面粉；第四步，用两个500克食用盐达到标记水位");
+        }
+        
+        // 更新显示
+        function updateDisplay() {
+            // 更新水位高度
+            waterElement.style.height = `${waterLevel}%`;
+            
+            // 更新总重量显示
+            let displayWeight;
+            if (totalWeight >= 1000) {
+                displayWeight = `${(totalWeight/1000).toFixed(2)} 千克`;
+            } else {
+                displayWeight = `${totalWeight} 克`;
+            }
+            totalWeightElement.textContent = displayWeight;
+            
+            // 更新木框位置：木框底部与水面对齐
+            // 木框的bottom值应该等于当前水位高度
+            // 但需要限制木框不能完全沉入水底（底部最小值为maxDropAreaBottom）
+            const dropAreaBottom = Math.max(maxDropAreaBottom, waterLevel);
+            dropArea.style.bottom = `${dropAreaBottom}%`;
+            
+            // 根据水位变化调整水颜色
+            if (waterLevel > 70) {
+                waterElement.style.background = 'linear-gradient(to top, #2c6ca3, #4a90e2, #6eb1ff)';
+            } else if (waterLevel > 50) {
+                waterElement.style.background = 'linear-gradient(to top, #4a90e2, #6eb1ff, #8cc2ff)';
+            } else {
+                waterElement.style.background = 'linear-gradient(to top, #6eb1ff, #8cc2ff, #add8e6)';
+            }
+        }
+        
+        // 显示临时消息
+        function showMessage(message, speakText = null) {
+            // 移除可能存在的旧消息
+            const oldMessage = document.querySelector('.message');
+            if (oldMessage) oldMessage.remove();
+            
+            // 创建新消息
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message';
+            messageElement.textContent = message;
+            messageElement.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background-color: #2c6ca3;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 15px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                font-size: 1.2rem;
+                animation: fadeInOut 3s ease-in-out;
+                border: 3px solid white;
+            `;
+            
+            // 播放语音
+            if (speakText !== null) {
+                speak(speakText);
+            }
+            
+            // 添加动画样式
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeInOut {
+                    0% { opacity: 0; transform: translateY(-20px); }
+                    10% { opacity: 1; transform: translateY(0); }
+                    90% { opacity: 1; transform: translateY(0); }
+                    100% { opacity: 0; transform: translateY(-20px); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(messageElement);
+            
+            // 3秒后移除消息
+            setTimeout(() => {
+                messageElement.remove();
+                style.remove();
+            }, 3000);
+        }
+        
+        // 添加初始说明和语音
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showMessage('欢迎使用曹冲称象教学装置！请按照以下步骤操作：1. 拖动1千克面粉 2. 记录水位 3. 移走面粉 4. 用两个500克食用盐达到标记水位', 
+                           '欢迎使用曹冲称象教学装置！请按照以下步骤操作：第一步，拖动1千克面粉；第二步，记录水位；第三步，移走面粉；第四步，用两个500克食用盐达到标记水位');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
